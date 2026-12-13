@@ -1,0 +1,7 @@
+# Konfigurasi Supabase CLI untuk usage API VDID Checker.
+# project_id cuma dipakai untuk stack lokal (`supabase start`); deploy ke project asli lewat `supabase link`.
+project_id = "vdid-usage-api"
+
+[functions.consume]
+# Checker tidak membawa JWT/anon key: satu-satunya "kredensial" adalah kode scan yang dikirim di body.
+verify_jwt = false
