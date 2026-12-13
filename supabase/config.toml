@@ -7,5 +7,6 @@ project_id = "vdid-usage-api"
 verify_jwt = false
 
 [functions.generate]
-# Wajib JWT login; function-nya sendiri yang membatasi ke satu user (secret ADMIN_USER_ID).
-verify_jwt = true
+# Token login divalidasi di dalam function (auth.getUser) lalu dicocokkan ke secret ADMIN_USER_ID.
+# verify_jwt gateway dimatikan karena tidak kompatibel dengan JWT signing keys baru Supabase.
+verify_jwt = false

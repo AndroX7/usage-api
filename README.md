@@ -17,7 +17,8 @@ VDIDChecker.exe ──POST {code, kind, appVersion}──▶ Edge Function `cons
 |---|---|
 | `supabase/migrations/20261212000000_scan_codes.sql` | Tabel `scan_codes`, `scan_events`, fungsi `consume_scan`, `create_scan_codes`. |
 | `supabase/functions/consume/index.ts` | Endpoint HTTP yang dipanggil checker. |
-| `supabase/config.toml` | `verify_jwt = false` untuk `consume` (checker tidak membawa JWT). |
+| `supabase/functions/generate/index.ts` | Endpoint admin untuk membuat kode (hanya satu user). |
+| `supabase/config.toml` | `verify_jwt = false` untuk kedua function (`consume` tanpa JWT; `generate` memvalidasi token sendiri). |
 
 ## Setup (sekali)
 
@@ -91,7 +92,11 @@ Setup sekali:
    supabase functions deploy generate
    ```
 
-Pakai (anon key ada di Settings → API Keys; anon key memang publik, yang menentukan akses adalah token login):
+Kalau deploy lewat Dashboard (bukan CLI), `config.toml` tidak terbaca: matikan **Enforce JWT Verification** di
+kedua function secara manual. Untuk `generate` ini aman karena token tetap divalidasi di dalam function.
+
+Pakai (`<anon-key>` = publishable key `sb_publishable_…` atau legacy anon key di Settings → API Keys; key ini memang
+publik, yang menentukan akses adalah token login):
 
 ```bash
 TOKEN=$(curl -s -X POST "https://<ref>.supabase.co/auth/v1/token?grant_type=password" \

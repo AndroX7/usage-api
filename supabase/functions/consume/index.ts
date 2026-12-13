@@ -37,6 +37,8 @@ Deno.serve(async (req) => {
   } catch {
     return json({ ok: false, reason: "bad_request" }, 400);
   }
+  // JSON valid tapi bukan object (null, angka, array) → body.code akan crash.
+  if (typeof body !== "object" || body === null || Array.isArray(body)) return json({ ok: false, reason: "bad_request" }, 400);
 
   const code = normalize(body.code);
   if (!CODE_RE.test(code)) return json({ ok: false, reason: "invalid" }, 403);
