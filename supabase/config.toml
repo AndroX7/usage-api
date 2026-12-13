@@ -5,3 +5,7 @@ project_id = "vdid-usage-api"
 [functions.consume]
 # Checker tidak membawa JWT/anon key: satu-satunya "kredensial" adalah kode scan yang dikirim di body.
 verify_jwt = false
+
+[functions.generate]
+# Wajib JWT login; function-nya sendiri yang membatasi ke satu user (secret ADMIN_USER_ID).
+verify_jwt = true

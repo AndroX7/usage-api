@@ -73,6 +73,39 @@ update scan_codes set revoked = true where code = 'VDID-…';
 
 Tabel juga bisa diedit langsung dari **Table Editor**.
 
+## Endpoint generate (khusus admin)
+
+`POST /functions/v1/generate` membuat kode baru tanpa buka SQL Editor. Hanya **satu** user Supabase Auth yang boleh
+memanggilnya: user ID yang di-set sebagai secret `ADMIN_USER_ID`. User lain dapat 403, tanpa token 401, dan kalau
+secret belum di-set semua request ditolak.
+
+Setup sekali:
+
+1. Dashboard → Authentication → Users → **Add user** (email + password). Salin **User UID**-nya.
+2. Authentication → Sign In / Providers → matikan **Allow new users to sign up**, supaya tidak ada orang lain yang bisa
+   daftar (endpoint tetap aman tanpa ini, tapi lebih rapi).
+3. Deploy:
+
+   ```bash
+   supabase secrets set ADMIN_USER_ID=<user-uid>
+   supabase functions deploy generate
+   ```
+
+Pakai (anon key ada di Settings → API Keys; anon key memang publik, yang menentukan akses adalah token login):
+
+```bash
+TOKEN=$(curl -s -X POST "https://<ref>.supabase.co/auth/v1/token?grant_type=password" \
+  -H "apikey: <anon-key>" -H 'content-type: application/json' \
+  -d '{"email":"admin@…","password":"…"}' | jq -r .access_token)
+
+curl -s -X POST https://<ref>.supabase.co/functions/v1/generate \
+  -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' \
+  -d '{"count":5,"label":"VDID Season 3","maxScans":20,"expiresAt":"2027-01-31"}'
+# → {"ok":true,"codes":["VDID-…", …]}
+```
+
+Token berlaku 1 jam; login ulang kalau dapat 401.
+
 ## Respons API
 
 | Status | Body | Pesan di checker |
